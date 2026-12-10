@@ -1,0 +1,12 @@
+# Ce qui ne doit PAS être envoyé à Docker pendant le build
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+.venv/
+venv/
+*.db
+.env
+test-results.xml
+Dockerfile
+.dockerignore
