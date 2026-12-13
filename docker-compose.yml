@@ -26,7 +26,7 @@ services:
       context: ./booking-service
       dockerfile: Dockerfile
       args:
-        APP_VERSION: ${APP_VERSION}
+        APP_VERSION: ${APP_VERSION:-local}
     container_name: smart-transit-booking
     restart: unless-stopped
     environment:
@@ -37,11 +37,41 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       QR_SECRET: ${QR_SECRET}
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
-      APP_VERSION: ${APP_VERSION}
+      APP_VERSION: ${APP_VERSION:-local}
     ports:
       - "8001:8000"
     depends_on:
       postgres:
+        condition: service_healthy
+    networks:
+      - transit-network
+
+  validation-service:
+    build:
+      context: ./validation-service
+      dockerfile: Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION:-local}
+    container_name: smart-transit-validation
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      QR_SECRET: ${QR_SECRET}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      BOOKING_SERVICE_URL: http://booking-service:8000
+      APP_VERSION: ${APP_VERSION:-local}
+      HTTP_TIMEOUT: ${HTTP_TIMEOUT:-5}
+      DB_CONNECT_RETRIES: ${DB_CONNECT_RETRIES:-30}
+    ports:
+      - "8002:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      booking-service:
         condition: service_healthy
     networks:
       - transit-network
