@@ -12,7 +12,7 @@ import qrcode
 
 from app import config
 
-PREFIX = "TKT"
+PREFIX = "TICKET"
 
 
 def sign(ticket_id: str, secret: str | None = None) -> str:
