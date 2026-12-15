@@ -11,9 +11,8 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 # Client Docker seul (le "moteur" reste celui du PC, partagee via /var/run/docker.sock)
 COPY --from=docker:27-cli /usr/local/bin/docker /usr/local/bin/docker
-# kubectl pour le stage Deploy : derniere version stable, comme le cluster minikube recent
-# (machine Intel/AMD ; sur Mac M1/M2 remplacer amd64 par arm64)
 # kubectl pour le stage Deploy
+# (machine Intel/AMD ; sur Mac M1/M2 remplacer amd64 par arm64)
 # Version fixee + delais et nouvelles tentatives : le build ne reste plus bloqué indéfiniment
 ARG KUBECTL_VERSION=v1.36.1
 RUN curl -fSL --retry 5 --retry-delay 3 --connect-timeout 20 --max-time 600 \
