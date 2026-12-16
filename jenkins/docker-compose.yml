@@ -1,0 +1,27 @@
+# Lancer Jenkins en conteneur — Étudiant 4
+# Prérequis : Docker Desktop lancé ET minikube démarré (réseau "minikube")
+# Interface : http://localhost:8090
+name: jenkins
+
+services:
+  jenkins:
+    build: .
+    image: smart-transit-jenkins:lts
+    container_name: jenkins
+    # root : nécessaire pour utiliser le Docker du PC via la socket (Jenkins local uniquement)
+    user: root
+    ports:
+      - "8090:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [minikube]
+    restart: unless-stopped
+    mem_limit: 1536m
+
+volumes:
+  jenkins_home:
+
+networks:
+  minikube:
+    external: true
