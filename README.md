@@ -171,8 +171,6 @@ kubectl apply -f k8s/monitoring/            # Prometheus + Grafana
 kubectl port-forward svc/prometheus 9090:9090
 kubectl port-forward svc/grafana 3000:3000
 ```
-Prometheus et Grafana
-```
 
 ## Ressources
 
