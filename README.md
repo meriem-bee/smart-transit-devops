@@ -143,11 +143,14 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
 - Démos testées : accès, communication entre services, scaling à 2 replicas
   (répartition visible dans les logs), récupération d'un pod (données conservées
   grâce au PVC), monitoring (logs, events, `kubectl top`).
+- Extension monitoring (`k8s/monitoring/`) : Prometheus (découverte des pods annotés,
+  3 alertes : BookingServiceDown, ValidationServiceDown, FraudeQRSuspecte) et Grafana
+  (source et tableau de bord provisionnés, mot de passe dans le Secret `grafana-secret`).
 - Cluster de test k3d (PC 8 Go) ; démo finale sur minikube.
-- Fichiers : `k8s/app/*.yaml`, `scripts/k8s-deploy.sh`, `scripts/k8s-create-secret.sh`.
-  PR #7 ; reviews des PR #1 et #8 ; tests de la PR #2.
-- Ressources : documentation officielle Kubernetes et k3d, et assistance d'un outil
-  d'IA ; tout a été relu, testé et compris (section 10 du sujet).
+- Fichiers : `k8s/app/*.yaml`, `k8s/monitoring/*.yaml`, `scripts/k8s-deploy.sh`,
+  `scripts/k8s-create-secret.sh`. PR #7 et #9 ; reviews des PR #1 et #8 ; tests de la PR #2.
+- Ressources : documentation officielle Kubernetes, k3d, Prometheus et Grafana, et
+  assistance d'un outil d'IA ; tout a été relu, testé et compris (section 10 du sujet).
 
 #### Déployer sur Kubernetes
 ```bash
@@ -162,6 +165,11 @@ minikube service validation-service --url
 kubectl scale deployment validation-service --replicas=2   # scaling
 kubectl logs deploy/validation-service      # monitoring : logs
 kubectl top pods                            # monitoring : CPU / mémoire
+# Extension monitoring (optionnelle)
+kubectl create secret generic grafana-secret --from-literal=admin-password='<mot-de-passe>'
+kubectl apply -f k8s/monitoring/            # Prometheus + Grafana
+kubectl port-forward svc/prometheus 9090:9090
+kubectl port-forward svc/grafana 3000:3000
 ```
 
 ## Ressources
