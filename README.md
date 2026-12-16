@@ -151,7 +151,28 @@ After starting the services, the application is accessible at:
 
 **Note:** PostgreSQL data is stored in a named Docker volume and is preserved when using `docker compose down`.
 
-### Étudiant 4
+### Étudiante 4 — Feriel KACED : CI/CD Engineer
+
+**Pipeline Jenkins (`Jenkinsfile`)** — déclenché automatiquement à chaque merge dans `main` (poll SCM toutes les ~2 min).
+
+| # | Stage | Ce qu'il fait |
+|---|---|---|
+| 1 | Checkout | clone le commit ; `TAG = <numéro de build>-<commit court>` (ex. `13-97b7bdd`) |
+| 2 | Build | un venv par service + `pip install`, compilation |
+| 3 | Test | `pytest` + rapport JUnit ; **un échec ARRÊTE le pipeline** |
+| 4 | Build Docker Images | `docker build --build-arg APP_VERSION=$TAG` |
+| 5 | Tag Images | tags `$TAG`, `<commit court>` et `latest` (jamais `latest` seul) |
+| 6 | Push Images | Docker Hub `smarttransitteam/…`, 3 tentatives en cas de coupure réseau |
+| 7 | Deploy | `scripts/k8s-deploy.sh $REGISTRY $TAG` + `kubectl rollout status` |
+| + | Smoke Test | `scripts/smoke-test.sh` : version servie dans le cluster = version construite |
+
+- **Jenkins en conteneur** : `jenkins/Dockerfile` (Jenkins LTS + Python, client Docker, kubectl, plugins) et `jenkins/docker-compose.yml` (socket Docker, réseau `minikube`, port 8090).
+- **Credentials Jenkins** (aucun secret dans Git) : `dockerhub` (token), `kubeconfig` (fichier secret, généré par `scripts/make-jenkins-kubeconfig.sh`).
+- **Lancer** : `minikube start` **puis** `cd jenkins && docker compose up -d --build` → http://localhost:8090
+- **Démos** : pipeline réussi (#9), test en échec qui bloque le déploiement (#10), mise à jour visible sans coupure (#13), rollback.
+- **Fichiers** : `Jenkinsfile`, `jenkins/`, `scripts/make-jenkins-kubeconfig.sh`, `scripts/smoke-test.sh`
+- **PR** : `feature/jenkins` (#6), `feature/cd-deploy` (#10), `fix/push-retry` (#13)
+
 ### Étudiant 5 — Houda MEDJEBEUR : Kubernetes & Monitoring Engineer
 - Manifests des 2 APIs (`k8s/app/`) : Deployment + Service, image versionnée
   (`__REGISTRY__` / `__TAG__` remplacés au déploiement), probes liveness `/health`
@@ -165,11 +186,14 @@ After starting the services, the application is accessible at:
 - Démos testées : accès, communication entre services, scaling à 2 replicas
   (répartition visible dans les logs), récupération d'un pod (données conservées
   grâce au PVC), monitoring (logs, events, `kubectl top`).
+- Extension monitoring (`k8s/monitoring/`) : Prometheus (découverte des pods annotés,
+  3 alertes : BookingServiceDown, ValidationServiceDown, FraudeQRSuspecte) et Grafana
+  (source et tableau de bord provisionnés, mot de passe dans le Secret `grafana-secret`).
 - Cluster de test k3d (PC 8 Go) ; démo finale sur minikube.
-- Fichiers : `k8s/app/*.yaml`, `scripts/k8s-deploy.sh`, `scripts/k8s-create-secret.sh`.
-  PR #7 ; reviews des PR #1 et #8 ; tests de la PR #2.
-- Ressources : documentation officielle Kubernetes et k3d, et assistance d'un outil
-  d'IA ; tout a été relu, testé et compris (section 10 du sujet).
+- Fichiers : `k8s/app/*.yaml`, `k8s/monitoring/*.yaml`, `scripts/k8s-deploy.sh`,
+  `scripts/k8s-create-secret.sh`. PR #7 et #9 ; reviews des PR #1 et #8 ; tests de la PR #2.
+- Ressources : documentation officielle Kubernetes, k3d, Prometheus et Grafana, et
+  assistance d'un outil d'IA ; tout a été relu, testé et compris (section 10 du sujet).
 
 #### Déployer sur Kubernetes
 ```bash
@@ -184,6 +208,11 @@ minikube service validation-service --url
 kubectl scale deployment validation-service --replicas=2   # scaling
 kubectl logs deploy/validation-service      # monitoring : logs
 kubectl top pods                            # monitoring : CPU / mémoire
+# Extension monitoring (optionnelle)
+kubectl create secret generic grafana-secret --from-literal=admin-password='<mot-de-passe>'
+kubectl apply -f k8s/monitoring/            # Prometheus + Grafana
+kubectl port-forward svc/prometheus 9090:9090
+kubectl port-forward svc/grafana 3000:3000
 ```
 
 ## Ressources

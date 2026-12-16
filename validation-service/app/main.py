@@ -88,8 +88,8 @@ def validate(req: ValidateRequest, response: Response, db: Session = Depends(get
 
     if res.status_code == 200:
         name = res.data.get("ticket", {}).get("passenger_name")
-        _record(db, req, "ACCEPTED", "ticket validé", ticket_id)
-        return ValidateResponse(valid=True, result="ACCEPTED", message="ticket validé",
+        _record(db, req, "ACCEPTED", "ticket validé - bon voyage !", ticket_id)
+        return ValidateResponse(valid=True, result="ACCEPTED", message="ticket validé - bon voyage !",
                                 ticket_id=ticket_id, passenger_name=name)
 
     if res.status_code == 410:
