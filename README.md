@@ -129,7 +129,28 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
 
 **PR :** #2
 ### Étudiant 3
-### Étudiant 4
+### Étudiante 4 — Feriel KACED : CI/CD Engineer
+
+**Pipeline Jenkins (`Jenkinsfile`)** — déclenché automatiquement à chaque merge dans `main` (poll SCM toutes les ~2 min).
+
+| # | Stage | Ce qu'il fait |
+|---|---|---|
+| 1 | Checkout | clone le commit ; `TAG = <numéro de build>-<commit court>` (ex. `13-97b7bdd`) |
+| 2 | Build | un venv par service + `pip install`, compilation |
+| 3 | Test | `pytest` + rapport JUnit ; **un échec ARRÊTE le pipeline** |
+| 4 | Build Docker Images | `docker build --build-arg APP_VERSION=$TAG` |
+| 5 | Tag Images | tags `$TAG`, `<commit court>` et `latest` (jamais `latest` seul) |
+| 6 | Push Images | Docker Hub `smarttransitteam/…`, 3 tentatives en cas de coupure réseau |
+| 7 | Deploy | `scripts/k8s-deploy.sh $REGISTRY $TAG` + `kubectl rollout status` |
+| + | Smoke Test | `scripts/smoke-test.sh` : version servie dans le cluster = version construite |
+
+- **Jenkins en conteneur** : `jenkins/Dockerfile` (Jenkins LTS + Python, client Docker, kubectl, plugins) et `jenkins/docker-compose.yml` (socket Docker, réseau `minikube`, port 8090).
+- **Credentials Jenkins** (aucun secret dans Git) : `dockerhub` (token), `kubeconfig` (fichier secret, généré par `scripts/make-jenkins-kubeconfig.sh`).
+- **Lancer** : `minikube start` **puis** `cd jenkins && docker compose up -d --build` → http://localhost:8090
+- **Démos** : pipeline réussi (#9), test en échec qui bloque le déploiement (#10), mise à jour visible sans coupure (#13), rollback.
+- **Fichiers** : `Jenkinsfile`, `jenkins/`, `scripts/make-jenkins-kubeconfig.sh`, `scripts/smoke-test.sh`
+- **PR** : `feature/jenkins` (#6), `feature/cd-deploy` (#10), `fix/push-retry` (#13)
+
 ### Étudiant 5 — Houda MEDJEBEUR : Kubernetes & Monitoring Engineer
 - Manifests des 2 APIs (`k8s/app/`) : Deployment + Service, image versionnée
   (`__REGISTRY__` / `__TAG__` remplacés au déploiement), probes liveness `/health`
