@@ -92,7 +92,39 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
 ### Étudiant 2
 ### Étudiant 3
 ### Étudiant 4
-### Étudiant 5
+### Étudiant 5 — Houda MEDJEBEUR : Kubernetes & Monitoring Engineer
+- Manifests des 2 APIs (`k8s/app/`) : Deployment + Service, image versionnée
+  (`__REGISTRY__` / `__TAG__` remplacés au déploiement), probes liveness `/health`
+  et readiness (`/ready` pour validation-service), rolling update sans coupure
+  (maxUnavailable 0, maxSurge 1), non-root (uid 1001), requests/limits.
+- ConfigMap `transit-config` (configuration non sensible) ; Secret `transit-secret`
+  créé depuis `.env` par `scripts/k8s-create-secret.sh` (jamais commité).
+- `scripts/k8s-deploy.sh` : déploie ConfigMap → PostgreSQL → 2 APIs et attend
+  `rollout status` ; idempotent, appelé par le stage Deploy de Jenkins.
+- Intégration et tests de `k8s/postgres/` (étudiante 2) : PVC, script SQL d'init, vues.
+- Démos testées : accès, communication entre services, scaling à 2 replicas
+  (répartition visible dans les logs), récupération d'un pod (données conservées
+  grâce au PVC), monitoring (logs, events, `kubectl top`).
+- Cluster de test k3d (PC 8 Go) ; démo finale sur minikube.
+- Fichiers : `k8s/app/*.yaml`, `scripts/k8s-deploy.sh`, `scripts/k8s-create-secret.sh`.
+  PR #7 ; reviews des PR #1 et #8 ; tests de la PR #2.
+- Ressources : documentation officielle Kubernetes et k3d, et assistance d'un outil
+  d'IA ; tout a été relu, testé et compris (section 10 du sujet).
+
+#### Déployer sur Kubernetes
+```bash
+minikube start
+cp .env.example .env                 # remplir les valeurs (jamais commité)
+./scripts/k8s-create-secret.sh       # crée le Secret transit-secret
+./scripts/k8s-deploy.sh smarttransitteam <tag>   # ex. 2-8d76754
+kubectl get pods,svc,pvc             # 3 pods Running, PVC Bound
+minikube service booking-service --url      # URL d'accès (fenêtre ouverte)
+minikube service validation-service --url
+./scripts/demo.sh <url-booking> <url-validation>
+kubectl scale deployment validation-service --replicas=2   # scaling
+kubectl logs deploy/validation-service      # monitoring : logs
+kubectl top pods                            # monitoring : CPU / mémoire
+```
 
 ## Ressources
 
