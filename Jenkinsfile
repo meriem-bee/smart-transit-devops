@@ -83,7 +83,21 @@ pipeline {
                 '''
             }
         }
-
+        stage('Scan Images') {
+            steps {
+                sh '''
+                    for svc in $SERVICES; do
+                        docker run --rm \
+                            -v /var/run/docker.sock:/var/run/docker.sock \
+                            -v trivy-cache:/root/.cache/ \
+                            aquasec/trivy:0.54.1 image --timeout 30m \
+                            --db-repository public.ecr.aws/aquasecurity/trivy-db \
+                            --scanners vuln --severity HIGH,CRITICAL --exit-code 0 --no-progress \
+                            $REGISTRY/$svc:$TAG
+                    done
+                '''
+            }
+        }
         stage('Push Images') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub',
