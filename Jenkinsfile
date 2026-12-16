@@ -89,12 +89,21 @@ pipeline {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub',
                                                   usernameVariable: 'DH_USER',
                                                   passwordVariable: 'DH_TOKEN')]) {
-                    sh '''
+                                        sh '''
                         echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
+                        # 3 tentatives par push : une coupure reseau ne fait pas echouer tout le pipeline
+                        push() {
+                            for i in 1 2 3; do
+                                docker push "$1" && return 0
+                                echo "Push de $1 echoue (tentative $i/3), nouvel essai dans 15 s"
+                                sleep 15
+                            done
+                            return 1
+                        }
                         for svc in $SERVICES; do
-                            docker push $REGISTRY/$svc:$TAG
-                            docker push $REGISTRY/$svc:$GIT_SHORT
-                            docker push $REGISTRY/$svc:latest
+                            push $REGISTRY/$svc:$TAG
+                            push $REGISTRY/$svc:$GIT_SHORT
+                            push $REGISTRY/$svc:latest
                         done
                     '''
                 }
