@@ -89,6 +89,24 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
 - Ressources : documentation officielle (FastAPI, SQLAlchemy, Pydantic, httpx) et assistance
   d'un outil d'IA ; code relu, testé et compris (section 10 du sujet).
 
+### Étudiant 2
+### Étudiant 3 — Lina ABDELLALI : Containerization Engineer
+
+- Création et configuration des Dockerfiles pour booking-service et validation-service.
+- Utilisation de builds multi-stage avec des images Python slim pour réduire la taille des images.
+- Configuration des utilisateurs non-root pour améliorer la sécurité des conteneurs.
+- Ajout des healthchecks et des arguments de version des applications.
+- Configuration des fichiers `.dockerignore`.
+- Création et configuration de `docker-compose.yml` pour orchestrer PostgreSQL et les deux services.
+- Configuration des réseaux Docker pour permettre la communication entre les services.
+- Configuration de la persistance des données PostgreSQL avec un volume Docker nommé.
+- Configuration des dépendances entre services et des limites de ressources.
+- Construction et publication des images Docker sur Docker Hub :
+  - `smarttransitteam/booking-service:2-8d76754`
+  - `smarttransitteam/validation-service:2-8d76754`
+- Tests réalisés : état healthy des conteneurs, communication inter-services et persistance des données après redémarrage.
+- Analyse des vulnérabilités des images avec Docker Scout.
+
 ### Étudiante 2 — FERIEL DIDOUCHE : Database & Storage Engineer
 - Conception du schéma PostgreSQL (`tickets` et `validations`) avec contraintes CHECK et index.
 - Création des vues SQL de reporting (`v_tickets_by_status`, `v_validations_daily`, `v_suspicious_scans`).
