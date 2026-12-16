@@ -8,5 +8,6 @@ __pycache__/
 test-results.xml
 .idea/
 .vscode/
+backups/
 kubeconfig-jenkins.yaml
 ticket.png
