@@ -1,0 +1,115 @@
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: smart-transit-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    mem_limit: 512m
+    cpus: "0.50"
+
+    networks:
+      - backend
+
+  booking-service:
+    image: ${REGISTRY:-local}/booking-service:${TAG:-dev}
+
+    build:
+      context: ./booking-service
+      dockerfile: Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION:-local}
+
+    container_name: smart-transit-booking
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      QR_SECRET: ${QR_SECRET}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      APP_VERSION: ${APP_VERSION:-local}
+
+    ports:
+      - "8001:8000"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    mem_limit: 512m
+    cpus: "0.50"
+
+    networks:
+      - frontend
+      - backend
+
+  validation-service:
+    image: ${REGISTRY:-local}/validation-service:${TAG:-dev}
+
+    build:
+      context: ./validation-service
+      dockerfile: Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION:-local}
+
+    container_name: smart-transit-validation
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      QR_SECRET: ${QR_SECRET}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      BOOKING_SERVICE_URL: http://booking-service:8000
+      APP_VERSION: ${APP_VERSION:-local}
+      HTTP_TIMEOUT: ${HTTP_TIMEOUT:-5}
+      DB_CONNECT_RETRIES: ${DB_CONNECT_RETRIES:-30}
+
+    ports:
+      - "8002:8000"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      booking-service:
+        condition: service_healthy
+
+    mem_limit: 512m
+    cpus: "0.50"
+
+    networks:
+      - frontend
+      - backend
+
+volumes:
+  pgdata:
+
+networks:
+  frontend:
+    driver: bridge
+
+  backend:
+    driver: bridge
+    internal: true
