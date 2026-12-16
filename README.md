@@ -89,24 +89,6 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
 - Ressources : documentation officielle (FastAPI, SQLAlchemy, Pydantic, httpx) et assistance
   d'un outil d'IA ; code relu, testé et compris (section 10 du sujet).
 
-### Étudiant 2
-### Étudiant 3 — Lina ABDELLALI : Containerization Engineer
-
-- Création et configuration des Dockerfiles pour booking-service et validation-service.
-- Utilisation de builds multi-stage avec des images Python slim pour réduire la taille des images.
-- Configuration des utilisateurs non-root pour améliorer la sécurité des conteneurs.
-- Ajout des healthchecks et des arguments de version des applications.
-- Configuration des fichiers `.dockerignore`.
-- Création et configuration de `docker-compose.yml` pour orchestrer PostgreSQL et les deux services.
-- Configuration des réseaux Docker pour permettre la communication entre les services.
-- Configuration de la persistance des données PostgreSQL avec un volume Docker nommé.
-- Configuration des dépendances entre services et des limites de ressources.
-- Construction et publication des images Docker sur Docker Hub :
-  - `smarttransitteam/booking-service:2-8d76754`
-  - `smarttransitteam/validation-service:2-8d76754`
-- Tests réalisés : état healthy des conteneurs, communication inter-services et persistance des données après redémarrage.
-- Analyse des vulnérabilités des images avec Docker Scout.
-
 ### Étudiante 2 — FERIEL DIDOUCHE : Database & Storage Engineer
 - Conception du schéma PostgreSQL (`tickets` et `validations`) avec contraintes CHECK et index.
 - Création des vues SQL de reporting (`v_tickets_by_status`, `v_validations_daily`, `v_suspicious_scans`).
@@ -128,7 +110,47 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
 - `k8s/postgres/init-configmap.yaml`
 
 **PR :** #2
-### Étudiant 3
+### Étudiant 3 — Lina ABDELLALI : Containerization Engineer
+
+- Création et configuration des Dockerfiles pour booking-service et validation-service.
+- Utilisation de builds multi-stage avec des images Python slim pour réduire la taille des images.
+- Configuration des utilisateurs non-root pour améliorer la sécurité des conteneurs.
+- Ajout des healthchecks et des arguments de version des applications.
+- Configuration des fichiers `.dockerignore`.
+- Création et configuration de `docker-compose.yml` pour orchestrer PostgreSQL et les deux services.
+- Configuration des réseaux Docker pour permettre la communication entre les services.
+- Configuration de la persistance des données PostgreSQL avec un volume Docker nommé.
+- Configuration des dépendances entre services et des limites de ressources.
+- Construction et publication des images Docker sur Docker Hub :
+  - `smarttransitteam/booking-service:2-8d76754`
+  - `smarttransitteam/validation-service:2-8d76754`
+- Tests réalisés : état healthy des conteneurs, communication inter-services et persistance des données après redémarrage.
+- Analyse des vulnérabilités des images avec Docker Scout.
+#### Déployer avec Docker Compose
+
+Depuis la racine du projet, exécuter les commandes suivantes :
+
+```bash
+# Build and start all services
+docker compose up -d --build
+
+# Check the status of the containers
+docker compose ps
+
+# Display the logs
+docker compose logs -f
+
+# Stop all services
+docker compose down
+```
+
+After starting the services, the application is accessible at:
+
+- Booking Service: http://localhost:8001/docs
+- Validation Service: http://localhost:8002/docs
+
+**Note:** PostgreSQL data is stored in a named Docker volume and is preserved when using `docker compose down`.
+
 ### Étudiante 4 — Feriel KACED : CI/CD Engineer
 
 **Pipeline Jenkins (`Jenkinsfile`)** — déclenché automatiquement à chaque merge dans `main` (poll SCM toutes les ~2 min).
