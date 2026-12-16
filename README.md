@@ -149,8 +149,7 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
 - **Lancer** : `minikube start` **puis** `cd jenkins && docker compose up -d --build` → http://localhost:8090
 - **Démos** : pipeline réussi (#9), test en échec qui bloque le déploiement (#10), mise à jour visible sans coupure (#13), rollback.
 - **Fichiers** : `Jenkinsfile`, `jenkins/`, `scripts/make-jenkins-kubeconfig.sh`, `scripts/smoke-test.sh`
-- **PR** : `feature/jenkins` (#…), `feature/cd-deploy` (#10), `fix/push-retry` (#13)
-
+- **PR** : `feature/jenkins` (#6), `feature/cd-deploy` (#10), `fix/push-retry` (#13)
 
 ### Étudiant 5 — Houda MEDJEBEUR : Kubernetes & Monitoring Engineer
 - Manifests des 2 APIs (`k8s/app/`) : Deployment + Service, image versionnée
