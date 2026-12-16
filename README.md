@@ -89,7 +89,27 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
 - Ressources : documentation officielle (FastAPI, SQLAlchemy, Pydantic, httpx) et assistance
   d'un outil d'IA ; code relu, testé et compris (section 10 du sujet).
 
-### Étudiant 2
+### Étudiante 2 — FERIEL DIDOUCHE : Database & Storage Engineer
+- Conception du schéma PostgreSQL (`tickets` et `validations`) avec contraintes CHECK et index.
+- Création des vues SQL de reporting (`v_tickets_by_status`, `v_validations_daily`, `v_suspicious_scans`).
+- Écriture des requêtes d'administration (`db/queries.sql`).
+- Développement des scripts de sauvegarde et restauration (`scripts/db-backup.sh` et `scripts/db-restore.sh`).
+- Configuration de PostgreSQL dans Docker Compose (initialisation automatique et persistance des données).
+- Développement des manifests Kubernetes PostgreSQL (`PersistentVolumeClaim`, `Deployment`, `Service` et `ConfigMap` d'initialisation).
+- Validation du fonctionnement sur Kubernetes : initialisation des scripts SQL, persistance des données et intégration avec les services.
+
+**Fichiers principaux :**
+- `db/init/01-schema.sql`
+- `db/init/02-views.sql`
+- `db/queries.sql`
+- `scripts/db-backup.sh`
+- `scripts/db-restore.sh`
+- `k8s/postgres/pvc.yaml`
+- `k8s/postgres/deployment.yaml`
+- `k8s/postgres/service.yaml`
+- `k8s/postgres/init-configmap.yaml`
+
+**PR :** #2
 ### Étudiant 3
 ### Étudiant 4
 ### Étudiant 5 — Houda MEDJEBEUR : Kubernetes & Monitoring Engineer
