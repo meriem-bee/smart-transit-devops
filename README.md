@@ -44,25 +44,64 @@ Chaîne DevOps : Code → GitHub → Jenkins (tests) → images Docker → Docke
 
 ## Installation et exécution
 
-Prérequis : Git, Docker Desktop, (pour Kubernetes) minikube et kubectl.
+### Prérequis
+
+Git, Docker Desktop ; pour Kubernetes : minikube et kubectl.
 
 ```bash
 git clone https://github.com/meriem-bee/smart-transit-devops.git
 cd smart-transit-devops
-cp .env.example .env        # remplacer toutes les valeurs change-me
+cp .env.example .env        # remplacer toutes les valeurs change-me (jamais commité)
 ```
 
-- **Docker Compose** : voir la section de l'étudiant 3 ci-dessous.
-- **Pipeline Jenkins** : voir la section de l'étudiant 4.
-- **Kubernetes** : voir la section de l'étudiant 5.
-- **Démo** : `./scripts/demo.sh` (réservation, QR, scan accepté, 2e scan refusé, faux QR refusé).
+### 1. Docker Compose (en local)
 
-### Utilisation
+```bash
+docker compose up -d --build     # construire et démarrer PostgreSQL + les 2 services
+docker compose ps                # les 3 conteneurs doivent être (healthy)
+./scripts/demo.sh                # démo : réservation, QR, scan accepté, 2e scan refusé, faux QR refusé
+docker compose logs -f           # afficher les logs
+docker compose down              # arrêter (les données restent dans le volume pgdata)
+docker compose down -v           # tout effacer, volume compris
+```
 
-| Service    | URL (Compose)          | Swagger                    |
+| Service    | URL                    | Swagger                    |
 |------------|------------------------|----------------------------|
 | Booking    | http://localhost:8001  | http://localhost:8001/docs |
 | Validation | http://localhost:8002  | http://localhost:8002/docs |
+
+### 2. Pipeline Jenkins (CI/CD)
+
+```bash
+minikube start
+cd jenkins && docker compose up -d --build   # Jenkins sur http://localhost:8090
+```
+
+Le pipeline se déclenche automatiquement à chaque merge dans `main` (détail des stages : section de l'étudiante 4).
+
+### 3. Kubernetes (minikube)
+
+```bash
+minikube start
+./scripts/k8s-create-secret.sh                     # crée le Secret transit-secret depuis .env
+./scripts/k8s-deploy.sh smarttransitteam <tag>     # ex. 2-8d76754
+kubectl get pods,svc,pvc                           # 3 pods Running, PVC Bound
+minikube service booking-service --url             # URL d'accès (laisser la fenêtre ouverte)
+minikube service validation-service --url
+./scripts/demo.sh <url-booking> <url-validation>
+kubectl scale deployment validation-service --replicas=2   # scaling
+kubectl logs deploy/validation-service             # monitoring : logs
+kubectl top pods                                   # monitoring : CPU / mémoire
+```
+
+Extension monitoring (optionnelle) :
+
+```bash
+kubectl create secret generic grafana-secret --from-literal=admin-password='<mot-de-passe>'
+kubectl apply -f k8s/monitoring/                   # Prometheus + Grafana
+kubectl port-forward svc/prometheus 9090:9090
+kubectl port-forward svc/grafana 3000:3000
+```
 
 ## Images Docker publiées
 
@@ -73,9 +112,8 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
 
 ## Rôles et contributions
 
-<!-- Chaque étudiant colle ici la section de son guide (étape "Écrire ta section du README"). -->
-
 ### Étudiant 1 — Meriem Benchabane : Application / API & Service Developer
+
 - Architecture applicative (booking-service + validation-service + PostgreSQL).
 - booking-service (FastAPI) : réservations, QR signés HMAC-SHA256 (PNG), annulation,
   consommation atomique d'un ticket via un endpoint interne.
@@ -89,25 +127,8 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
 - Ressources : documentation officielle (FastAPI, SQLAlchemy, Pydantic, httpx) et assistance
   d'un outil d'IA ; code relu, testé et compris (section 10 du sujet).
 
-### Étudiant 2
-### Étudiant 3 — Lina ABDELLALI : Containerization Engineer
-
-- Création et configuration des Dockerfiles pour booking-service et validation-service.
-- Utilisation de builds multi-stage avec des images Python slim pour réduire la taille des images.
-- Configuration des utilisateurs non-root pour améliorer la sécurité des conteneurs.
-- Ajout des healthchecks et des arguments de version des applications.
-- Configuration des fichiers `.dockerignore`.
-- Création et configuration de `docker-compose.yml` pour orchestrer PostgreSQL et les deux services.
-- Configuration des réseaux Docker pour permettre la communication entre les services.
-- Configuration de la persistance des données PostgreSQL avec un volume Docker nommé.
-- Configuration des dépendances entre services et des limites de ressources.
-- Construction et publication des images Docker sur Docker Hub :
-  - `smarttransitteam/booking-service:2-8d76754`
-  - `smarttransitteam/validation-service:2-8d76754`
-- Tests réalisés : état healthy des conteneurs, communication inter-services et persistance des données après redémarrage.
-- Analyse des vulnérabilités des images avec Docker Scout.
-
 ### Étudiante 2 — FERIEL DIDOUCHE : Database & Storage Engineer
+
 - Conception du schéma PostgreSQL (`tickets` et `validations`) avec contraintes CHECK et index.
 - Création des vues SQL de reporting (`v_tickets_by_status`, `v_validations_daily`, `v_suspicious_scans`).
 - Écriture des requêtes d'administration (`db/queries.sql`).
@@ -128,7 +149,25 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
 - `k8s/postgres/init-configmap.yaml`
 
 **PR :** #2
-### Étudiant 3
+
+### Étudiant 3 — Lina ABDELLALI : Containerization Engineer
+
+- Création et configuration des Dockerfiles pour booking-service et validation-service.
+- Utilisation de builds multi-stage avec des images Python slim pour réduire la taille des images.
+- Configuration des utilisateurs non-root pour améliorer la sécurité des conteneurs.
+- Ajout des healthchecks et des arguments de version des applications.
+- Configuration des fichiers `.dockerignore`.
+- Création et configuration de `docker-compose.yml` pour orchestrer PostgreSQL et les deux services.
+- Configuration des réseaux Docker pour permettre la communication entre les services.
+- Configuration de la persistance des données PostgreSQL avec un volume Docker nommé.
+- Configuration des dépendances entre services et des limites de ressources.
+- Construction et publication des images Docker sur Docker Hub :
+  - `smarttransitteam/booking-service:2-8d76754`
+  - `smarttransitteam/validation-service:2-8d76754`
+- Tests réalisés : état healthy des conteneurs, communication inter-services et persistance des données après redémarrage.
+- Analyse des vulnérabilités des images avec Docker Scout.
+- Instructions Docker Compose : voir « Installation et exécution », partie 1.
+
 ### Étudiante 4 — Feriel KACED : CI/CD Engineer
 
 **Pipeline Jenkins (`Jenkinsfile`)** — déclenché automatiquement à chaque merge dans `main` (poll SCM toutes les ~2 min).
@@ -152,6 +191,7 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
 - **PR** : `feature/jenkins` (#6), `feature/cd-deploy` (#10), `fix/push-retry` (#13)
 
 ### Étudiant 5 — Houda MEDJEBEUR : Kubernetes & Monitoring Engineer
+
 - Manifests des 2 APIs (`k8s/app/`) : Deployment + Service, image versionnée
   (`__REGISTRY__` / `__TAG__` remplacés au déploiement), probes liveness `/health`
   et readiness (`/ready` pour validation-service), rolling update sans coupure
@@ -172,26 +212,7 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
   `scripts/k8s-create-secret.sh`. PR #7 et #9 ; reviews des PR #1 et #8 ; tests de la PR #2.
 - Ressources : documentation officielle Kubernetes, k3d, Prometheus et Grafana, et
   assistance d'un outil d'IA ; tout a été relu, testé et compris (section 10 du sujet).
-
-#### Déployer sur Kubernetes
-```bash
-minikube start
-cp .env.example .env                 # remplir les valeurs (jamais commité)
-./scripts/k8s-create-secret.sh       # crée le Secret transit-secret
-./scripts/k8s-deploy.sh smarttransitteam <tag>   # ex. 2-8d76754
-kubectl get pods,svc,pvc             # 3 pods Running, PVC Bound
-minikube service booking-service --url      # URL d'accès (fenêtre ouverte)
-minikube service validation-service --url
-./scripts/demo.sh <url-booking> <url-validation>
-kubectl scale deployment validation-service --replicas=2   # scaling
-kubectl logs deploy/validation-service      # monitoring : logs
-kubectl top pods                            # monitoring : CPU / mémoire
-# Extension monitoring (optionnelle)
-kubectl create secret generic grafana-secret --from-literal=admin-password='<mot-de-passe>'
-kubectl apply -f k8s/monitoring/            # Prometheus + Grafana
-kubectl port-forward svc/prometheus 9090:9090
-kubectl port-forward svc/grafana 3000:3000
-```
+- Instructions Kubernetes : voir « Installation et exécution », partie 3.
 
 ## Ressources
 
