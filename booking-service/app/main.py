@@ -8,7 +8,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app import config, qr
+from app import config, qr, ui
 from app.database import get_db, init_db, wait_for_db
 from app.models import Ticket
 from app.schemas import BookingCreate, BookingResponse, ConsumeResponse, TicketOut
@@ -29,6 +29,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Smart Transit - Booking Service", version=config.APP_VERSION, lifespan=lifespan)
+app.include_router(ui.router)
 
 
 def _check_internal_token(x_internal_token: str | None = Header(default=None)) -> None:
