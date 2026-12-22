@@ -9,7 +9,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import config
+from app import config, ui
 from app.booking_client import BookingClient, get_booking_client, parse_and_verify
 from app.database import get_db, init_db, wait_for_db
 from app.models import Validation
@@ -39,6 +39,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Smart Transit - Validation Service", version=config.APP_VERSION,
               lifespan=lifespan)
+app.include_router(ui.router)
 
 
 def _record(db: Session, req: ValidateRequest, result: str, message: str,
