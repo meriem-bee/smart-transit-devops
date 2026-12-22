@@ -77,3 +77,10 @@ def test_metrics_exposed(client):
     r = client.get("/metrics")
     assert r.status_code == 200
     assert "bookings_created_total" in r.text
+
+
+def test_home_page(client):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+    assert "Réserver" in r.text

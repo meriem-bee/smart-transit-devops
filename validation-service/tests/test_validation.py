@@ -60,3 +60,16 @@ def test_history_and_stats(client):
 def test_metrics_exposed(client):
     client.post("/validate", json={"qr_payload": "nimporte"})
     assert "ticket_validations_total" in client.get("/metrics").text
+
+
+def test_home_page(client):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+    assert "Scanner" in r.text
+
+
+def test_qr_reader_script(client):
+    r = client.get("/ui/jsQR.js")
+    assert r.status_code == 200
+    assert "javascript" in r.headers["content-type"]
