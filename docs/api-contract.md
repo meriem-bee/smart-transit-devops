@@ -57,4 +57,4 @@ Résultats possibles : ACCEPTED, ALREADY_USED, INVALID_QR, NOT_FOUND, CANCELLED,
 
 ## Schéma de la base
 
-Voir `docs/init.sql` (tables `tickets` et `validations`, créées automatiquement au démarrage).
+Voir `db/init/01-schema.sql` (tables `tickets` et `validations`, créées automatiquement au démarrage).

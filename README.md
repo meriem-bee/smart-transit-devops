@@ -21,6 +21,7 @@ validation au portique, un ticket ne peut être utilisé qu'une seule fois.
 - Valider un ticket à partir de son QR ; refuser un QR falsifié.
 - Empêcher la double utilisation (UPDATE atomique en base, testé avec 10 scans simultanés).
 - Enregistrer réservations et validations ; statistiques et métrique `ticket_validations_total`.
+- Interface web simple : page réservation (port 8001) et page portique (port 8002), en plus de Swagger.
 
 ## Technologies
 
@@ -121,9 +122,10 @@ Tags : `<build>-<commit>` (version déployée), `<commit>`, `latest`.
   refus des tickets déjà utilisés / annulés / expirés / falsifiés, historique, statistiques.
 - Communication inter-services : REST, URL par nom de service, en-tête X-Internal-Token.
 - Configuration 100 % par variables d'environnement ; aucun secret dans le dépôt.
-- 20 tests pytest exécutés par Jenkins ; démo de test en échec (`demo/failing-test`).
+- 23 tests pytest exécutés par Jenkins (dont les pages web) ; démo de test en échec (`demo/failing-test`).
 - /health, /ready, /metrics (ticket_validations_total).
-- Docs : docs/api-contract.md, docs/init.sql, scripts/demo.sh. PR #1, #4 et #5.
+- Interface web simple (page `/` de chaque service) : réservation avec QR à copier ou télécharger, portique avec scan par code ou par photo du QR (jsQR).
+- Docs : docs/api-contract.md, scripts/demo.sh. PR #1, #4, #5, #16 à #18, #30 et #32.
 - Ressources : documentation officielle (FastAPI, SQLAlchemy, Pydantic, httpx) et assistance
   d'un outil d'IA ; code relu, testé et compris (section 10 du sujet).
 
